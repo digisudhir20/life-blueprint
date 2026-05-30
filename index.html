@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Blueprint">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Life Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e8e6df;
+  --text: #1a1a2e;
+  --muted: #9090a0;
+  --muted2: #c0bfb8;
+  --gold: #c8940a;
+  --gold-bg: #fef9ec;
+  --gold-border: #f5dfa0;
+  --blue: #2563eb;
+  --blue-bg: #eff6ff;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --purple: #7c3aed;
+  --purple-bg: #f5f3ff;
+  --orange: #ea580c;
+  --orange-bg: #fff7ed;
+  --teal: #0d9488;
+  --teal-bg: #f0fdfa;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overscroll-behavior: none; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  padding-bottom: 72px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px 10px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: var(--shadow);
+}
+.header-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.app-name { font-size: 20px; font-weight: 800; flex: 1; color: var(--text); letter-spacing: -0.5px; }
+.app-name span { color: var(--gold); }
+.streak-pill {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--orange-bg); border: 1px solid #fed7aa;
+  border-radius: 20px; padding: 5px 12px;
+}
+.streak-n { font-size: 16px; font-weight: 800; color: var(--orange); }
+.streak-lbl { font-size: 10px; color: #c2410c; font-weight: 600; }
+
+/* overall progress */
+.prog-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.prog-lbl { font-size: 12px; color: var(--muted); font-weight: 500; }
+.prog-pct { font-size: 12px; font-weight: 800; color: var(--gold); }
+.prog-track { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
+.prog-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--gold), #f59e0b); transition: width .6s cubic-bezier(.4,0,.2,1); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: var(--surface); border-top: 1px solid var(--border);
+  display: flex; padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 4px 2px; cursor: pointer; border: none; background: none;
+  font-family: 'Outfit', sans-serif; transition: all .15s;
+}
+.nav-icon { font-size: 20px; line-height: 1; }
+.nav-lbl { font-size: 9px; font-weight: 600; color: var(--muted); letter-spacing: 0.3px; text-transform: uppercase; }
+.nav-btn.active .nav-lbl { color: var(--gold); }
+.nav-btn.active .nav-icon { filter: drop-shadow(0 0 4px rgba(200,148,10,0.4)); }
+.nav-dot { width: 4px; height: 4px; border-radius: 2px; background: var(--gold); display: none; }
+.nav-btn.active .nav-dot { display: block; }
+
+/* ── MAIN ── */
+.main { padding: 14px 14px 0; }
+
+/* ── SECTION CARD ── */
+.section-hero {
+  border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  border: 1px solid; display: flex; align-items: center; gap: 14px;
+}
+.hero-ring { position: relative; flex-shrink: 0; }
+.hero-ring-label {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-size: 13px; font-weight: 800; line-height: 1;
+}
+.hero-info { flex: 1; }
+.hero-title { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+.hero-sub { font-size: 12px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+.hero-bar { margin-top: 10px; height: 5px; background: rgba(0,0,0,0.08); border-radius: 3px; overflow: hidden; }
+.hero-bar-fill { height: 100%; border-radius: 3px; transition: width .6s; }
+
+/* ── PHASE CARD ── */
+.phase { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.phase-head { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; }
+.phase-mini { position: relative; width: 36px; height: 36px; flex-shrink: 0; }
+.phase-mini-lbl { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 9px; font-weight: 800; }
+.phase-name { font-size: 13px; font-weight: 700; flex: 1; line-height: 1.3; color: var(--text); }
+.phase-count { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+.phase-chip { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 20px; flex-shrink: 0; letter-spacing: 0.3px; }
+
+/* ── TASKS ── */
+.tasks { display: none; border-top: 1px solid var(--border); }
+.tasks.open { display: block; }
+.task { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background .1s; }
+.task:last-child { border-bottom: none; }
+.task:active { background: var(--surface2); }
+.cb {
+  width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+  border: 2px solid var(--border); background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+}
+.cb.on { border-color: transparent; }
+.cb svg { display: none; }
+.cb.on svg { display: block; }
+.task-txt { font-size: 13.5px; line-height: 1.5; color: var(--text); font-weight: 400; transition: all .15s; }
+.task-txt.done { text-decoration: line-through; color: var(--muted2); }
+
+/* ── MOOD ── */
+.mood-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.mood-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+.mood-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; font-weight: 500; }
+.mood-row { display: flex; gap: 8px; justify-content: space-between; margin-bottom: 14px; }
+.mood-btn { flex: 1; padding: 10px 4px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface2); cursor: pointer; text-align: center; transition: all .2s; font-family: 'Outfit', sans-serif; }
+.mood-btn .mood-emoji { font-size: 24px; display: block; margin-bottom: 4px; }
+.mood-btn .mood-name { font-size: 10px; font-weight: 600; color: var(--muted); }
+.mood-btn.selected { border-color: var(--gold); background: var(--gold-bg); }
+.mood-btn.selected .mood-name { color: var(--gold); }
+.mood-note { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--text); resize: none; outline: none; min-height: 70px; }
+.mood-note:focus { border-color: var(--gold); }
+.mood-history { margin-top: 14px; }
+.mood-hist-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.mood-hist-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.mood-hist-row::-webkit-scrollbar { display: none; }
+.mood-day { text-align: center; flex-shrink: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; min-width: 44px; }
+.mood-day-emoji { font-size: 18px; }
+.mood-day-date { font-size: 9px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+/* ── NOTES ── */
+.notes-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.notes-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.notes-date { color: var(--gold); }
+.note-area { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--text); resize: none; outline: none; min-height: 90px; line-height: 1.6; }
+.note-area:focus { border-color: var(--gold); }
+.save-btn { margin-top: 10px; padding: 10px 20px; border-radius: 10px; border: none; background: var(--text); color: #fff; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; letter-spacing: 0.5px; }
+
+/* ── DASHBOARD ── */
+.dash-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 12px; }
+.dash-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; box-shadow: var(--shadow); transition: all .15s; }
+.dash-cell:active { transform: scale(0.97); }
+.dash-cell.active { border-color: var(--gold); background: var(--gold-bg); }
+.dash-cell-pct { font-size: 13px; font-weight: 800; margin-top: 4px; }
+.dash-cell-name { font-size: 9px; color: var(--muted); font-weight: 600; margin-top: 2px; line-height: 1.2; }
+.dash-cell-tasks { font-size: 8px; color: var(--muted2); margin-top: 1px; }
+
+/* ── VISION ── */
+.vision { background: linear-gradient(135deg, var(--gold-bg), #fef3c7); border: 1px solid var(--gold-border); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 12px; }
+.vision-label { font-size: 10px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+.vision-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.3; margin-bottom: 8px; }
+.vision-body { font-size: 12px; color: #92400e; line-height: 1.7; font-weight: 500; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: #fff; border-radius: 20px;
+  padding: 10px 20px; font-size: 13px; font-weight: 600;
+  opacity: 0; transition: all .25s; pointer-events: none; z-index: 999;
+  white-space: nowrap; box-shadow: var(--shadow-md);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  background: var(--text); color: #fff; margin: 14px 14px 0;
+  border-radius: 14px; padding: 14px 16px; display: none;
+  align-items: center; gap: 12px; box-shadow: var(--shadow-md);
+}
+.install-banner.visible { display: flex; }
+.install-text { flex: 1; font-size: 13px; font-weight: 600; }
+.install-text small { display: block; font-size: 11px; opacity: .6; font-weight: 400; margin-top: 2px; }
+.install-btn { background: var(--gold); color: var(--text); border: none; border-radius: 8px; padding: 8px 14px; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.install-close { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 18px; cursor: pointer; padding: 0 4px; }
+
+@media(max-width:360px) { .dash-grid { grid-template-columns: repeat(3,1fr); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div class="app-name">Life <span>Blueprint</span></div>
+    <div class="streak-pill">
+      <span style="font-size:18px">🔥</span>
+      <div>
+        <div class="streak-n" id="sNum">0</div>
+        <div class="streak-lbl">STREAK</div>
+      </div>
+    </div>
+  </div>
+  <div class="prog-row">
+    <span class="prog-lbl" id="progLbl">0 / 0 tasks</span>
+    <span class="prog-pct" id="progPct">0%</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="progBar" style="width:0%"></div></div>
+</div>
+
+<div class="install-banner" id="installBanner">
+  <div class="install-text">Add to Home Screen<small>Use as a real app, works offline</small></div>
+  <button class="install-btn" id="installBtn">Install</button>
+  <button class="install-close" onclick="document.getElementById('installBanner').classList.remove('visible')">✕</button>
+</div>
+
+<div class="main" id="main"></div>
+
+<nav class="bottom-nav" id="bottomNav"></nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const SECTIONS = [
+  { id:"php", icon:"🔥", label:"PHP", fullLabel:"PHP Project",
+    color:"#dc2626", bg:"#fef2f2", border:"#fecaca", textColor:"#991b1b",
+    phases:[
+      { id:"ph1", name:"Days 1–2 · Setup & Foundation", tasks:[
+        {id:"p1",t:"Install XAMPP + VS Code + project folder structure"},
+        {id:"p2",t:"Watch Traversy PHP crash course on YouTube — code along"},
+        {id:"p3",t:"MySQL DB setup: products, orders, users tables in phpMyAdmin"},
+        {id:"p4",t:"PHP basics done: variables, loops, functions, forms"},
+      ]},
+      { id:"ph2", name:"Days 3–4 · CSS Layout + Pages", tasks:[
+        {id:"p5",t:"CSS Flexbox + Grid layout — header, footer, product grid"},
+        {id:"p6",t:"Product listing page using PHP loop from database"},
+        {id:"p7",t:"Individual product page with GET parameters"},
+        {id:"p8",t:"Mobile responsive layout working"},
+      ]},
+      { id:"ph3", name:"Days 5–6 · Google Auth API", tasks:[
+        {id:"p9",t:"Created project on Google Cloud Console"},
+        {id:"p10",t:"Setup OAuth 2.0 credentials + redirect URI"},
+        {id:"p11",t:"Installed google/apiclient via Composer"},
+        {id:"p12",t:"login.php + google-callback.php working"},
+        {id:"p13",t:"User session saved to database correctly"},
+      ]},
+      { id:"ph4", name:"Days 7–8 · Cart + JavaScript", tasks:[
+        {id:"p14",t:"Shopping cart using PHP Sessions working"},
+        {id:"p15",t:"Add / Remove / Update cart quantities"},
+        {id:"p16",t:"AJAX cart update without page reload"},
+        {id:"p17",t:"Checkout page with order total"},
+      ]},
+      { id:"ph5", name:"Days 9–10 · Admin + Deploy", tasks:[
+        {id:"p18",t:"Admin panel: CRUD for products done"},
+        {id:"p19",t:"Order list view with status management"},
+        {id:"p20",t:"DB exported + files uploaded to server via FTP"},
+        {id:"p21",t:"✅ PROJECT COMPLETE — full end-to-end tested!"},
+      ]},
+    ]
+  },
+  { id:"career", icon:"💻", label:"Career", fullLabel:"Career Skills",
+    color:"#c8940a", bg:"#fef9ec", border:"#f5dfa0", textColor:"#92400e",
+    phases:[
+      { id:"ca1", name:"Phase A · Excel + AI Tools (Jun–Aug 2025)", tasks:[
+        {id:"c1",t:"Excel: SUM, IF, COUNTIF, VLOOKUP, INDEX-MATCH mastered"},
+        {id:"c2",t:"Pivot Tables + Charts — built a real sales dashboard"},
+        {id:"c3",t:"Google Sheets + GPT for Sheets addon working"},
+        {id:"c4",t:"ChatGPT: advanced prompting + custom GPTs done"},
+        {id:"c5",t:"Claude AI: document analysis + research mastered"},
+        {id:"c6",t:"Canva AI: product banners + ad creatives made"},
+        {id:"c7",t:"Make.com: built first real automation workflow"},
+        {id:"c8",t:"Zapier: connected 2 apps + automation running"},
+        {id:"c9",t:"First portfolio piece done (AI automation project)"},
+      ]},
+      { id:"ca2", name:"Phase B · Python + Data (Sept–Nov 2025)", tasks:[
+        {id:"c10",t:"CS50P Harvard Python course started"},
+        {id:"c11",t:"Python: variables, lists, dicts, loops, functions done"},
+        {id:"c12",t:"Reading + writing CSV / JSON files in Python"},
+        {id:"c13",t:"Pandas: read, filter, group, merge datasets mastered"},
+        {id:"c14",t:"Built ecommerce sales analysis with Pandas (portfolio)"},
+        {id:"c15",t:"Matplotlib + Seaborn charts created"},
+        {id:"c16",t:"OpenAI API: first Python script calling GPT working"},
+        {id:"c17",t:"LangChain course done (deeplearning.ai — FREE)"},
+        {id:"c18",t:"Streamlit app deployed live online"},
+        {id:"c19",t:"GitHub portfolio with 3+ public projects"},
+      ]},
+      { id:"ca3", name:"Phase C · Coding Ninjas IIT Madras (Oct–Mar)", tasks:[
+        {id:"c20",t:"Enrolled in GenAI for Non-Tech Professionals (IITM)"},
+        {id:"c21",t:"Module 1: Generative AI foundations complete"},
+        {id:"c22",t:"Module 2: Prompt engineering for business done"},
+        {id:"c23",t:"Module 3: AI content creation — projects submitted"},
+        {id:"c24",t:"Module 4: Workflow automation with AI done"},
+        {id:"c25",t:"10 projects portfolio complete"},
+        {id:"c26",t:"🎓 IIT Madras certification received!"},
+      ]},
+      { id:"ca4", name:"Phase D · Job Switch (Jan–Jun 2026)", tasks:[
+        {id:"c27",t:"LinkedIn rebuilt as AI + Ecommerce expert"},
+        {id:"c28",t:"Portfolio website live on Framer.com"},
+        {id:"c29",t:"Resume updated for AI Manager roles"},
+        {id:"c30",t:"Applied to 20+ AI roles on Naukri + LinkedIn"},
+        {id:"c31",t:"First freelance client acquired"},
+        {id:"c32",t:"🎉 JOB SWITCHED — new role at ₹70,000+!"},
+        {id:"c33",t:"Monthly freelance income ₹20,000+"},
+      ]},
+    ]
+  },
+  { id:"health", icon:"❤️", label:"Health", fullLabel:"Health & Body",
+    color:"#16a34a", bg:"#f0fdf4", border:"#bbf7d0", textColor:"#14532d",
+    phases:[
+      { id:"h1", name:"Daily Habits (tick every day)", tasks:[
+        {id:"h1t1",t:"🌅 5 AM — Warm water + turmeric. No phone."},
+        {id:"h1t2",t:"🧘 Kapalbhati 5 min + Anulom Vilom 10 min done"},
+        {id:"h1t3",t:"🥣 Healthy breakfast — no maida, no sugar"},
+        {id:"h1t4",t:"💧 8–10 glasses water today"},
+        {id:"h1t5",t:"🚫 No fried food / cold drinks today"},
+        {id:"h1t6",t:"🍽️ Dinner before 8 PM done"},
+        {id:"h1t7",t:"🚶 Evening walk 20 min done"},
+        {id:"h1t8",t:"📵 Phone off 9:45 PM. Sleep by 10 PM ✓"},
+      ]},
+      { id:"h2", name:"Weekly Health Goals", tasks:[
+        {id:"h2t1",t:"Walked 5 out of 7 days this week"},
+        {id:"h2t2",t:"Zero fried food this entire week"},
+        {id:"h2t3",t:"Yoga / Pranayama 4+ days this week"},
+        {id:"h2t4",t:"Slept 7+ hours every night this week"},
+        {id:"h2t5",t:"Ate amla daily this week"},
+        {id:"h2t6",t:"Green tea 2 cups daily this week"},
+      ]},
+      { id:"h3", name:"Health Milestones (permanent)", tasks:[
+        {id:"h3t1",t:"✓ Saw doctor — LFT + HbA1c test done"},
+        {id:"h3t2",t:"Starting weight noted: 100 kg"},
+        {id:"h3t3",t:"Lost 2 kg → Reached 98 kg 🎯"},
+        {id:"h3t4",t:"Lost 5 kg → Reached 95 kg (liver improving!)"},
+        {id:"h3t5",t:"Lost 8 kg → Reached 92 kg 💪"},
+        {id:"h3t6",t:"Lost 12 kg → Reached 88 kg 🔥"},
+        {id:"h3t7",t:"SGPT back to normal range ✓"},
+        {id:"h3t8",t:"Right foot swelling GONE ✓"},
+        {id:"h3t9",t:"Pre-diabetes reversed — HbA1c normal ✓"},
+        {id:"h3t10",t:"🏆 Target 75 kg REACHED — ACHIEVED!"},
+      ]},
+    ]
+  },
+  { id:"routine", icon:"⏰", label:"Routine", fullLabel:"Daily Routine",
+    color:"#2563eb", bg:"#eff6ff", border:"#bfdbfe", textColor:"#1e40af",
+    phases:[
+      { id:"r1", name:"Today's Full Routine Checklist", tasks:[
+        {id:"r1",t:"5:00 AM — Woke up. No phone. Warm water done."},
+        {id:"r2",t:"5:05 AM — Yoga / Pranayama 15 min done"},
+        {id:"r3",t:"5:20 AM — Learning Block 1 done (60 min)"},
+        {id:"r4",t:"6:30 AM — Healthy breakfast eaten"},
+        {id:"r5",t:"6:50 AM — Yesterday's notes reviewed"},
+        {id:"r6",t:"1:00 PM — Healthy lunch. No fried food."},
+        {id:"r7",t:"1:20 PM — 1 learning video at lunch break"},
+        {id:"r8",t:"7:30 PM — Light dinner on time"},
+        {id:"r9",t:"8:00 PM — Evening walk 20 min done"},
+        {id:"r10",t:"8:30 PM — Learning Block 2 done (60 min)"},
+        {id:"r11",t:"9:30 PM — Wrote 3 things I learned today"},
+        {id:"r12",t:"9:45 PM — Phone off. Ready for sleep ✓"},
+      ]},
+    ]
+  },
+  { id:"english", icon:"🗣️", label:"English", fullLabel:"English Skills",
+    color:"#7c3aed", bg:"#f5f3ff", border:"#ddd6fe", textColor:"#4c1d95",
+    phases:[
+      { id:"e1", name:"Daily English (15 min)", tasks:[
+        {id:"e1t1",t:"BBC Learning English — 1 lesson done"},
+        {id:"e1t2",t:"Read 1 English tech article today"},
+        {id:"e1t3",t:"Spoke English to myself for 10 min"},
+        {id:"e1t4",t:"Wrote something in English today"},
+      ]},
+      { id:"e2", name:"English Milestones", tasks:[
+        {id:"e2t1",t:"Can write basic emails in English confidently"},
+        {id:"e2t2",t:"Posted first LinkedIn article in English"},
+        {id:"e2t3",t:"Can explain my work in English in interview"},
+        {id:"e2t4",t:"Had first professional conversation in English"},
+        {id:"e2t5",t:"Written 10+ LinkedIn posts in English ✓"},
+      ]},
+    ]
+  },
+  { id:"income", icon:"💰", label:"Income", fullLabel:"Income & Business",
+    color:"#ea580c", bg:"#fff7ed", border:"#fed7aa", textColor:"#9a3412",
+    phases:[
+      { id:"m1", name:"Freelance Setup Steps", tasks:[
+        {id:"m1t1",t:"Fiverr profile created (AI automation services)"},
+        {id:"m1t2",t:"Upwork profile created + first proposal sent"},
+        {id:"m1t3",t:"Topmate.io profile created"},
+        {id:"m1t4",t:"Pitched 3 local businesses — free project offered"},
+        {id:"m1t5",t:"First free project completed (case study)"},
+        {id:"m1t6",t:"First paid client acquired ✓"},
+      ]},
+      { id:"m2", name:"Income Milestones 🏆", tasks:[
+        {id:"m2t1",t:"First ₹5,000 earned outside salary 🎉"},
+        {id:"m2t2",t:"First ₹20,000 month from freelance"},
+        {id:"m2t3",t:"First ₹50,000 month from freelance"},
+        {id:"m2t4",t:"Loan fully repaid ✓"},
+        {id:"m2t5",t:"Total income crossed ₹1 Lakh/month"},
+        {id:"m2t6",t:"Total income crossed ₹2 Lakh/month"},
+        {id:"m2t7",t:"Total income crossed ₹4 Lakh/month 🏡"},
+        {id:"m2t8",t:"Dream house BUILT 🌳"},
+      ]},
+    ]
+  },
+  { id:"mood", icon:"😊", label:"Mood", fullLabel:"Daily Mood",
+    color:"#0d9488", bg:"#f0fdfa", border:"#99f6e4", textColor:"#134e4a",
+    phases:[]
+  },
+];
+
+const MOODS = [
+  {e:"😄", n:"Great"},
+  {e:"🙂", n:"Good"},
+  {e:"😐", n:"Okay"},
+  {e:"😔", n:"Low"},
+  {e:"😤", n:"Stressed"},
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+const K = { checks:"bp_c3", notes:"bp_n3", streak:"bp_s3", mood:"bp_m3" };
+let checks  = JSON.parse(localStorage.getItem(K.checks)  || "{}");
+let notes   = JSON.parse(localStorage.getItem(K.notes)   || "{}");
+let streak  = JSON.parse(localStorage.getItem(K.streak)  || '{"count":0,"last":""}');
+let moodLog = JSON.parse(localStorage.getItem(K.mood)    || "{}");
+let active  = "php";
+const openPh = new Set();
+
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+
+function today() { return new Date().toLocaleDateString("en-CA"); }
+function fmtDate(d) { return d.slice(5).replace("-","/"); }
+
+// ─── STREAK ─────────────────────────────────────────────────────────────────
+function touchStreak() {
+  const t = today();
+  if (streak.last === t) return;
+  const yest = new Date(Date.now()-86400000).toLocaleDateString("en-CA");
+  streak.count = streak.last === yest ? streak.count + 1 : 1;
+  streak.last = t;
+  save(K.streak, streak);
+  document.getElementById("sNum").textContent = streak.count;
+}
+
+// ─── PROGRESS ───────────────────────────────────────────────────────────────
+function allTasks() { return SECTIONS.filter(s=>s.id!=="mood").flatMap(s=>s.phases.flatMap(p=>p.tasks)); }
+function secTasks(s) { return s.phases.flatMap(p=>p.tasks); }
+function countDone(tasks) { return tasks.filter(t=>checks[t.id]).length; }
+
+function updateHeader() {
+  const all = allTasks(), done = countDone(all), pct = all.length ? Math.round(done/all.length*100):0;
+  document.getElementById("progLbl").textContent = `${done} / ${all.length} tasks`;
+  document.getElementById("progPct").textContent = pct + "%";
+  document.getElementById("progBar").style.width = pct + "%";
+}
+
+// ─── TOAST ──────────────────────────────────────────────────────────────────
+let toastT;
+function toast(m) {
+  const el = document.getElementById("toast");
+  el.textContent = m; el.classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>el.classList.remove("show"), 1800);
+}
+
+// ─── RING SVG ────────────────────────────────────────────────────────────────
+function ring(pct, color, size, sw) {
+  const r = (size-sw)/2, c = 2*Math.PI*r;
+  const d = c*pct/100;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg)">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(0,0,0,0.07)" stroke-width="${sw}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${d} ${c}"/>
+  </svg>`;
+}
+
+// ─── BOTTOM NAV ─────────────────────────────────────────────────────────────
+function renderNav() {
+  document.getElementById("bottomNav").innerHTML = SECTIONS.map(s=>`
+    <button class="nav-btn${active===s.id?" active":""}" onclick="go('${s.id}')">
+      <span class="nav-icon">${s.icon}</span>
+      <div class="nav-dot"></div>
+      <span class="nav-lbl">${s.label}</span>
+    </button>`).join("");
+}
+
+// ─── SECTION RENDER ─────────────────────────────────────────────────────────
+function go(id) {
+  active = id; openPh.clear();
+  renderNav();
+  renderMain();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderMain() {
+  const sec = SECTIONS.find(s=>s.id===active);
+  if (active === "mood") { renderMood(); return; }
+
+  const tasks = secTasks(sec);
+  const done = countDone(tasks);
+  const pct = tasks.length ? Math.round(done/tasks.length*100) : 0;
+
+  let h = `<div class="section-hero" style="background:${sec.bg};border-color:${sec.border}">
+    <div class="hero-ring">
+      ${ring(pct, sec.color, 66, 6)}
+      <div class="hero-ring-label" style="color:${sec.color}">${pct}%</div>
+    </div>
+    <div class="hero-info">
+      <div class="hero-title" style="color:${sec.textColor}">${sec.fullLabel}</div>
+      <div class="hero-sub">${done} of ${tasks.length} tasks done</div>
+      <div class="hero-bar"><div class="hero-bar-fill" style="background:${sec.color};width:${pct}%"></div></div>
+    </div>
+  </div>`;
+
+  sec.phases.forEach(ph=>{
+    const pt = ph.tasks, pd = countDone(pt), pp = pt.length?Math.round(pd/pt.length*100):0;
+    const allDone = pd===pt.length;
+    const isOpen = openPh.has(ph.id);
+    h += `<div class="phase">
+      <div class="phase-head" onclick="togglePh('${ph.id}')">
+        <div class="phase-mini">
+          ${ring(pp, sec.color, 36, 3.5)}
+          <div class="phase-mini-lbl" style="color:${sec.color}">${pp}%</div>
+        </div>
+        <div style="flex:1">
+          <div class="phase-name">${ph.name}</div>
+          <div class="phase-count">${pd}/${pt.length} tasks</div>
+        </div>
+        <div class="phase-chip" style="background:${allDone?sec.bg:"rgba(0,0,0,0.04)"};color:${allDone?sec.color:"#9090a0"};border:1px solid ${allDone?sec.border:"transparent"}">
+          ${allDone?"✓ DONE": isOpen?"▲":"▼"}
+        </div>
+      </div>
+      <div class="tasks${isOpen?" open":""}" id="ph_${ph.id}">
+        ${pt.map(t=>{
+          const on = !!checks[t.id];
+          return `<div class="task" onclick="tick('${t.id}')">
+            <div class="cb${on?" on":""}" id="cb_${t.id}" style="${on?`background:${sec.color};border-color:${sec.color};box-shadow:0 0 0 3px ${sec.color}22`:""}">
+              <svg width="11" height="8" viewBox="0 0 11 8" fill="none">
+                <path d="M1 4L4 7L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="task-txt${on?" done":""}" id="tt_${t.id}">${t.t}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  });
+
+  // Notes
+  const td = today(), tn = notes[td]||"";
+  h += `<div class="notes-card">
+    <div class="notes-label">📓 Today's Notes — <span class="notes-date">${td}</span></div>
+    <textarea class="note-area" id="noteArea" placeholder="Write 3 things you learned today...&#10;What went well? What to improve?">${tn}</textarea>
+    <button class="save-btn" onclick="saveNote()">Save Notes ✓</button>
+  </div>`;
+
+  // Dashboard
+  h += `<div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px">All Sections</div>
+  <div class="dash-grid">
+    ${SECTIONS.map(s=>{
+      if(s.id==="mood"){
+        const td2=today(), m=moodLog[td2];
+        return `<div class="dash-cell${active===s.id?" active":""}" onclick="go('${s.id}')">
+          <div style="font-size:22px">${m?m.emoji:"😊"}</div>
+          <div class="dash-cell-pct" style="color:${s.color}">${m?m.name:"–"}</div>
+          <div class="dash-cell-name">${s.label}</div>
+        </div>`;
+      }
+      const st=secTasks(s), sd=countDone(st), sp=st.length?Math.round(sd/st.length*100):0;
+      return `<div class="dash-cell${active===s.id?" active":""}" onclick="go('${s.id}')">
+        <div style="position:relative;width:38px;height:38px;margin:0 auto">
+          ${ring(sp,s.color,38,3.5)}
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:800;color:${s.color}">${sp}%</div>
+        </div>
+        <div class="dash-cell-pct" style="color:${s.color}">${sp}%</div>
+        <div class="dash-cell-name">${s.label}</div>
+        <div class="dash-cell-tasks">${sd}/${st.length}</div>
+      </div>`;
+    }).join("")}
+  </div>`;
+
+  // Vision
+  h += `<div class="vision">
+    <div class="vision-label">Your 2030 Vision 🌟</div>
+    <div class="vision-title">House among the trees 🌳<br>Family secure. ₹4–5L/month.</div>
+    <div class="vision-body">Every task you tick is one step closer.<br><strong>The path is clear. Just show up every day.</strong></div>
+  </div>`;
+
+  document.getElementById("main").innerHTML = h;
+  document.querySelectorAll(".tasks").forEach(el=>{
+    const pid = el.id.replace("ph_","");
+    if(openPh.has(pid)) el.classList.add("open");
+  });
+}
+
+// ─── MOOD RENDER ─────────────────────────────────────────────────────────────
+function renderMood() {
+  const sec = SECTIONS.find(s=>s.id==="mood");
+  const td = today(), cur = moodLog[td];
+  const history = Object.entries(moodLog).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,14);
+
+  let h = `<div class="section-hero" style="background:${sec.bg};border-color:${sec.border}">
+    <div style="font-size:48px">${cur?cur.emoji:"😊"}</div>
+    <div class="hero-info">
+      <div class="hero-title" style="color:${sec.textColor}">Daily Mood</div>
+      <div class="hero-sub">${cur?"Today: "+cur.name : "How are you feeling today?"}</div>
+    </div>
+  </div>
+  <div class="mood-card">
+    <div class="mood-title">How are you feeling today?</div>
+    <div class="mood-sub">${td}</div>
+    <div class="mood-row">
+      ${MOODS.map(m=>`<button class="mood-btn${cur&&cur.name===m.n?" selected":""}" onclick="setMood('${m.e}','${m.n}')">
+        <span class="mood-emoji">${m.e}</span>
+        <span class="mood-name">${m.n}</span>
+      </button>`).join("")}
+    </div>
+    <textarea class="mood-note" id="moodNote" placeholder="Optional: Why do you feel this way? What happened today?">${cur?cur.note||"":""}</textarea>
+    <button class="save-btn" style="margin-top:10px" onclick="saveMoodNote()">Save ✓</button>
+  </div>`;
+
+  if(history.length){
+    h += `<div class="mood-card">
+      <div class="mood-title">Last 14 Days</div>
+      <div class="mood-hist-title" style="margin-top:10px">Mood History</div>
+      <div class="mood-hist-row">
+        ${history.map(([d,m])=>`<div class="mood-day">
+          <div class="mood-day-emoji">${m.emoji}</div>
+          <div class="mood-day-date">${fmtDate(d)}</div>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  // dashboard + vision same
+  h += `<div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px">All Sections</div>
+  <div class="dash-grid">
+    ${SECTIONS.map(s=>{
+      if(s.id==="mood"){
+        const m=moodLog[today()];
+        return `<div class="dash-cell active" onclick="go('mood')">
+          <div style="font-size:22px">${m?m.emoji:"😊"}</div>
+          <div class="dash-cell-pct" style="color:${s.color}">${m?m.name:"–"}</div>
+          <div class="dash-cell-name">${s.label}</div>
+        </div>`;
+      }
+      const st=secTasks(s), sd=countDone(st), sp=st.length?Math.round(sd/st.length*100):0;
+      return `<div class="dash-cell" onclick="go('${s.id}')">
+        <div style="position:relative;width:38px;height:38px;margin:0 auto">
+          ${ring(sp,s.color,38,3.5)}
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:800;color:${s.color}">${sp}%</div>
+        </div>
+        <div class="dash-cell-pct" style="color:${s.color}">${sp}%</div>
+        <div class="dash-cell-name">${s.label}</div>
+        <div class="dash-cell-tasks">${sd}/${st.length}</div>
+      </div>`;
+    }).join("")}
+  </div>
+  <div class="vision">
+    <div class="vision-label">Your 2030 Vision 🌟</div>
+    <div class="vision-title">House among the trees 🌳<br>Family secure. ₹4–5L/month.</div>
+    <div class="vision-body">Track your mood daily — your mental health matters as much as your skills.<br><strong>A healthy mind builds a great life.</strong></div>
+  </div>`;
+
+  document.getElementById("main").innerHTML = h;
+}
+
+// ─── ACTIONS ────────────────────────────────────────────────────────────────
+function togglePh(id) {
+  const el = document.getElementById("ph_"+id);
+  if(!el) return;
+  openPh.has(id) ? (openPh.delete(id), el.classList.remove("open")) : (openPh.add(id), el.classList.add("open"));
+  // update toggle chip text
+  const sec = SECTIONS.find(s=>s.phases.some(p=>p.id===id));
+  const ph  = sec.phases.find(p=>p.id===id);
+  const pd  = countDone(ph.tasks), allDone = pd===ph.tasks.length;
+  const chip = el.previousElementSibling.querySelector(".phase-chip");
+  if(chip && !allDone) chip.textContent = openPh.has(id)?"▲":"▼";
+}
+
+function tick(id) {
+  checks[id] = !checks[id];
+  save(K.checks, checks);
+  touchStreak();
+  updateHeader();
+
+  const sec = SECTIONS.find(s=>s.phases.some(p=>p.tasks.some(t=>t.id===id)));
+  const cb = document.getElementById("cb_"+id);
+  const tt = document.getElementById("tt_"+id);
+  if(cb && tt){
+    if(checks[id]){
+      cb.classList.add("on");
+      cb.style.cssText = `background:${sec.color};border-color:${sec.color};box-shadow:0 0 0 3px ${sec.color}22`;
+      tt.classList.add("done");
+      toast("✓ Task done!");
+    } else {
+      cb.classList.remove("on");
+      cb.style.cssText = "";
+      tt.classList.remove("done");
+    }
+  }
+
+  // update section hero ring
+  const tasks = secTasks(sec);
+  const done = countDone(tasks);
+  const pct = tasks.length ? Math.round(done/tasks.length*100):0;
+  const heroRing = document.querySelector(".hero-ring");
+  if(heroRing){
+    heroRing.innerHTML = ring(pct,sec.color,66,6)+`<div class="hero-ring-label" style="color:${sec.color}">${pct}%</div>`;
+  }
+  const heroBF = document.querySelector(".hero-bar-fill");
+  if(heroBF) heroBF.style.width = pct+"%";
+  const heroSub = document.querySelector(".hero-sub");
+  if(heroSub) heroSub.textContent = `${done} of ${tasks.length} tasks done`;
+
+  // update phase mini ring
+  const ph = sec.phases.find(p=>p.tasks.some(t=>t.id===id));
+  const pd = countDone(ph.tasks), pp = ph.tasks.length?Math.round(pd/ph.tasks.length*100):0;
+  const phHead = document.getElementById("ph_"+ph.id)?.previousElementSibling;
+  if(phHead){
+    const mini = phHead.querySelector(".phase-mini");
+    if(mini) mini.innerHTML = ring(pp,sec.color,36,3.5)+`<div class="phase-mini-lbl" style="color:${sec.color}">${pp}%</div>`;
+    const cnt = phHead.querySelector(".phase-count");
+    if(cnt) cnt.textContent = `${pd}/${ph.tasks.length} tasks`;
+    const chip = phHead.querySelector(".phase-chip");
+    const allDone = pd===ph.tasks.length;
+    if(chip){
+      chip.textContent = allDone?"✓ DONE": openPh.has(ph.id)?"▲":"▼";
+      chip.style.cssText = `background:${allDone?sec.bg:"rgba(0,0,0,0.04)"};color:${allDone?sec.color:"#9090a0"};border:1px solid ${allDone?sec.border:"transparent"}`;
+    }
+  }
+
+  // update dashboard cell
+  const cells = document.querySelectorAll(".dash-cell");
+  SECTIONS.forEach((s,i)=>{
+    if(s.id===active||s.id==="mood") return;
+    const st=secTasks(s), sd=countDone(st), sp=st.length?Math.round(sd/st.length*100):0;
+    if(cells[i]){
+      const rw = cells[i].querySelector("div");
+      if(rw) rw.innerHTML = ring(sp,s.color,38,3.5)+`<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:800;color:${s.color}">${sp}%</div>`;
+      const pEl = cells[i].querySelector(".dash-cell-pct");
+      if(pEl) pEl.textContent = sp+"%";
+      const tEl = cells[i].querySelector(".dash-cell-tasks");
+      if(tEl) tEl.textContent = `${sd}/${st.length}`;
+    }
+  });
+}
+
+function saveNote() {
+  const v = document.getElementById("noteArea")?.value || "";
+  notes[today()] = v; save(K.notes, notes);
+  toast("📓 Notes saved!");
+}
+
+let pendingMood = null;
+function setMood(emoji, name) {
+  pendingMood = { emoji, name, note:"" };
+  document.querySelectorAll(".mood-btn").forEach(b=>{
+    b.classList.toggle("selected", b.querySelector(".mood-name").textContent===name);
+  });
+}
+function saveMoodNote() {
+  const note = document.getElementById("moodNote")?.value || "";
+  if(!pendingMood){ const cur=moodLog[today()]; if(!cur){ toast("Please pick a mood first!"); return; } pendingMood=cur; }
+  pendingMood.note = note;
+  moodLog[today()] = pendingMood;
+  save(K.mood, moodLog);
+  toast("😊 Mood saved!");
+  setTimeout(()=>renderMood(), 500);
+}
+
+// ─── PWA INSTALL ─────────────────────────────────────────────────────────────
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById("installBanner").classList.add("visible");
+});
+document.getElementById("installBtn").addEventListener("click", ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; document.getElementById("installBanner").classList.remove("visible"); });
+});
+
+// ─── SERVICE WORKER ──────────────────────────────────────────────────────────
+if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+document.getElementById("sNum").textContent = streak.count;
+updateHeader();
+renderNav();
+renderMain();
+</script>
+</body>
+</html>
